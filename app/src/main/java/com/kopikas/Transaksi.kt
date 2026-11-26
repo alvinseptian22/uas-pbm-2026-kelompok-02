@@ -1,0 +1,17 @@
+package com.kopikas
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "transactions")
+data class Transaksi(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val waktu: String,
+    val rincianItem: String,
+    val totalHarga: Int,
+    val uangTunai: Int,
+    val kembalian: Int,
+    val metodePembayaran: String = "Tunai",
+    val buktiFotoBase64: String? = null
+)
