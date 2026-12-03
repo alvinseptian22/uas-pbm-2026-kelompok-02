@@ -72,7 +72,7 @@ fun RingkasanOmzetCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 StatistikKecil(
                     ikon = Icons.Rounded.ReceiptLong,
