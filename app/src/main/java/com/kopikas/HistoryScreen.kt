@@ -85,7 +85,7 @@ fun formatKunciPeriode(date: Date, periode: PeriodeLaporan): String {
 
 @Composable
 fun HistoryScreen(
-    viewModel: CoffeCashViewModel,
+    viewModel: KopiKasViewModel,
     onPilihTransaksi: (Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()

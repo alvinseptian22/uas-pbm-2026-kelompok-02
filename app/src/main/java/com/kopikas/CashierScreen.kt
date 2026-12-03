@@ -54,7 +54,7 @@ fun dapatkanGambarMenu(menu: MenuItem): Int {
 }
 
 @Composable
-fun CashierScreen(viewModel: CoffeCashViewModel) {
+fun CashierScreen(viewModel: KopiKasViewModel) {
     val uiState by viewModel.uiState.collectAsState()
 
     var kataKunci by remember { mutableStateOf("") }

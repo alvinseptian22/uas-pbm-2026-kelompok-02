@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun TransactionDetailScreen(
     transaksiId: Int,
-    viewModel: CoffeCashViewModel,
+    viewModel: KopiKasViewModel,
     onKembali: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()

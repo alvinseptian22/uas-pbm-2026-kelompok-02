@@ -48,8 +48,8 @@ import com.kopikas.ui.theme.KopiKasTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CoffeCashApp(
-    sharedViewModel: CoffeCashViewModel = viewModel()
+fun KopiKasApp(
+    sharedViewModel: KopiKasViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val uiState by sharedViewModel.uiState.collectAsState()
@@ -223,8 +223,8 @@ fun CoffeCashApp(
 
 @Preview(showBackground = true)
 @Composable
-fun CoffeCashAppPreview() {
+fun KopiKasAppPreview() {
     KopiKasTheme {
-        CoffeCashApp()
+        KopiKasApp()
     }
 }

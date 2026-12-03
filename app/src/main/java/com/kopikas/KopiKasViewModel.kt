@@ -52,7 +52,7 @@ data class KopiKasUiState(
         get() = DAFTAR_MEJA.filter { (keranjangPerMeja[it]?.isNotEmpty()) == true }
 }
 
-class CoffeCashViewModel(application: Application) : AndroidViewModel(application) {
+class KopiKasViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = KopiKasDatabase.getDatabase(application).kopiKasDao()
     private val prefsKeuangan = application.getSharedPreferences("kopikas_keuangan", Context.MODE_PRIVATE)
     private val prefsUser = application.getSharedPreferences("kopikas_settings", Context.MODE_PRIVATE)

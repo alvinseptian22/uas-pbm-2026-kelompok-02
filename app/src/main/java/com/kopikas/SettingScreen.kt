@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun SettingsScreen(
-    viewModel: CoffeCashViewModel,
+    viewModel: KopiKasViewModel,
     onKembali: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()

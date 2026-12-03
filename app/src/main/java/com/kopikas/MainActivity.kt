@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val sharedViewModel: CoffeCashViewModel = viewModel()
+            val sharedViewModel: KopiKasViewModel = viewModel()
             val uiState by sharedViewModel.uiState.collectAsState()
 
             LaunchedEffect(uiState.isDarkMode) {
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                 darkTheme = uiState.isDarkMode,
                 dynamicColor = false
             ) {
-                CoffeCashApp(sharedViewModel = sharedViewModel)
+                KopiKasApp(sharedViewModel = sharedViewModel)
             }
         }
     }

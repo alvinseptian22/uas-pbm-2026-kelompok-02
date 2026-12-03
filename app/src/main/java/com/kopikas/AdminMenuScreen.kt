@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -110,7 +111,7 @@ fun GambarMenuTampilan(
 }
 
 @Composable
-fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
+fun AdminMenuScreen(viewModel: KopiKasViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     AdminMenuScreen(
         daftarMenu = uiState.daftarMenu,
@@ -143,6 +144,9 @@ fun AdminMenuScreen(
     var hargaEdit by remember { mutableStateOf("") }
     var kategoriEdit by remember { mutableStateOf(KATEGORI_MENU.first()) }
     var imagePathEdit by remember { mutableStateOf<String?>(null) }
+
+    // State untuk dialog konfirmasi hapus menu
+    var menuDihapus by remember { mutableStateOf<MenuItem?>(null) }
 
     // Photo Picker untuk form Tambah Menu
     val pickerTambahLauncher = rememberLauncherForActivityResult(
@@ -277,6 +281,41 @@ fun AdminMenuScreen(
             },
             dismissButton = {
                 TextButton(onClick = { menuDiedit = null }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    // Dialog Konfirmasi Hapus Menu
+    menuDihapus?.let { menu ->
+        AlertDialog(
+            onDismissRequest = { menuDihapus = null },
+            title = {
+                Text(
+                    text = "Hapus Menu",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(text = "Apakah Anda yakin ingin menghapus menu \"${menu.nama}\"?")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onHapusMenu(menu)
+                        menuDihapus = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Hapus")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { menuDihapus = null }) {
                     Text("Batal")
                 }
             }
@@ -493,8 +532,8 @@ fun AdminMenuScreen(
                             )
                         }
 
-                        // Tombol Hapus Menu
-                        IconButton(onClick = { onHapusMenu(menu) }) {
+                        // Tombol Hapus Menu (memunculkan dialog konfirmasi)
+                        IconButton(onClick = { menuDihapus = menu }) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = "Hapus Menu",

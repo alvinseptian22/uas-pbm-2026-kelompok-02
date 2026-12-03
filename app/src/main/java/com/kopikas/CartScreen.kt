@@ -89,7 +89,7 @@ private data class StrukPembayaran(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CartScreen(viewModel: CoffeCashViewModel) {
+fun CartScreen(viewModel: KopiKasViewModel) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
