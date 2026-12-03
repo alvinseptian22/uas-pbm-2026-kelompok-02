@@ -50,7 +50,7 @@ fun RingkasanOmzetCard(
                     imageVector = Icons.Rounded.Payments,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
                 Text(
                     text = "  Total Pendapatan",
