@@ -44,7 +44,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.kopikas.ui.theme.CoffeeCashTheme
+import com.kopikas.ui.theme.KopiKasTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -224,7 +224,7 @@ fun CoffeCashApp(
 @Preview(showBackground = true)
 @Composable
 fun CoffeCashAppPreview() {
-    CoffeeCashTheme {
+    KopiKasTheme {
         CoffeCashApp()
     }
 }

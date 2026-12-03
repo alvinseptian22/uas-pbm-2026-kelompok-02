@@ -1,6 +1,7 @@
 package com.kopikas
 
 import android.content.Context
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase

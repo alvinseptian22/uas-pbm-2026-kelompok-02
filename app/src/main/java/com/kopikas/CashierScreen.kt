@@ -1,5 +1,6 @@
 package com.kopikas
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,19 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TableRestaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,10 +32,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+
+// Pemetaan nama menu ke file gambar di res/drawable
+@DrawableRes
+private fun dapatkanGambarMenu(menu: MenuItem): Int {
+    val nama = menu.nama.lowercase()
+    return when {
+        "gula aren" in nama -> R.drawable.img_kopi_gula_aren
+        "americano" in nama -> R.drawable.img_americano
+        "matcha latte" in nama -> R.drawable.img_matcha_latte
+        "caramel macchiato" in nama -> R.drawable.img_caramel_macchiato
+        "croissant" in nama -> R.drawable.img_croissant_butter
+        "kentang" in nama -> R.drawable.img_kentang_goreng
+        "nasi ayam teriyaki" in nama -> R.drawable.img_nasi_ayam_teriyaki
+        else -> R.drawable.kopikas2
+    }
+}
 
 @Composable
 fun CashierScreen(viewModel: CoffeCashViewModel) {
@@ -173,7 +185,7 @@ fun CashierScreen(viewModel: CoffeCashViewModel) {
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
-        // Baris Filter 6 Kategori
+        // Baris Filter Kategori
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -190,64 +202,28 @@ fun CashierScreen(viewModel: CoffeCashViewModel) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Daftar Kartu Menu
+        // Daftar Kartu Menu menggunakan MenuCard kustom
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(menuTersaring, key = { it.id }) { menu ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = menu.kategori,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = menu.nama,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = formatRupiah(menu.harga),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        }
-
-                        FilledTonalButton(
-                            onClick = {
-                                if (menu.kategori.lowercase() in kategoriMinuman) {
-                                    suhuDipilih = "Ice"
-                                    ukuranDipilih = "Regular"
-                                    menuDipilih = menu
-                                } else {
-                                    viewModel.tambahKeKeranjang(menu, "-", "Reguler")
-                                }
-                            },
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Tambah")
+                MenuCard(
+                    namaMenu = menu.nama,
+                    kategori = menu.kategori,
+                    harga = formatRupiah(menu.harga),
+                    gambarResId = dapatkanGambarMenu(menu),
+                    onTambahClick = {
+                        if (menu.kategori.lowercase() in kategoriMinuman) {
+                            suhuDipilih = "Ice"
+                            ukuranDipilih = "Regular"
+                            menuDipilih = menu
+                        } else {
+                            viewModel.tambahKeKeranjang(menu, "-", "Reguler")
                         }
                     }
-                }
+                )
             }
         }
     }

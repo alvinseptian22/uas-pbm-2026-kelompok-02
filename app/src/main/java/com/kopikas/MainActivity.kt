@@ -10,7 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kopikas.ui.theme.CoffeeCashTheme
+import com.kopikas.ui.theme.KopiKasTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            CoffeeCashTheme(
+            KopiKasTheme(
                 darkTheme = uiState.isDarkMode,
                 dynamicColor = false
             ) {

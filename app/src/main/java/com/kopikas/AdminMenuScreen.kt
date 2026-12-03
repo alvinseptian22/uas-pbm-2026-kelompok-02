@@ -38,12 +38,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.kopikas.ui.theme.KopiKasTheme
 
 @Composable
 fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
     val uiState by viewModel.uiState.collectAsState()
+    AdminMenuScreen(
+        daftarMenu = uiState.daftarMenu,
+        onTambahMenu = { nama, kategori, harga -> viewModel.tambahMenu(nama, kategori, harga) },
+        onUbahMenu = { menu -> viewModel.ubahMenu(menu) },
+        onHapusMenu = { menu -> viewModel.hapusMenu(menu) }
+    )
+}
 
+@Composable
+fun AdminMenuScreen(
+    daftarMenu: List<MenuItem>,
+    onTambahMenu: (String, String, Int) -> Unit = { _, _, _ -> },
+    onUbahMenu: (MenuItem) -> Unit = {},
+    onHapusMenu: (MenuItem) -> Unit = {}
+) {
     // State untuk form tambah menu baru
     var namaInput by remember { mutableStateOf("") }
     var hargaInput by remember { mutableStateOf("") }
@@ -108,7 +124,7 @@ fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
                     onClick = {
                         val hargaBaru = hargaEdit.toIntOrNull() ?: 0
                         if (namaEdit.isNotBlank() && hargaBaru > 0) {
-                            viewModel.ubahMenu(
+                            onUbahMenu(
                                 menu.copy(
                                     nama = namaEdit.trim(),
                                     kategori = kategoriEdit,
@@ -193,7 +209,7 @@ fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
                         onClick = {
                             val hargaAngka = hargaInput.toIntOrNull() ?: 0
                             if (namaInput.isNotBlank() && hargaAngka > 0) {
-                                viewModel.tambahMenu(namaInput.trim(), kategoriInput, hargaAngka)
+                                onTambahMenu(namaInput.trim(), kategoriInput, hargaAngka)
                                 namaInput = ""
                                 hargaInput = ""
                             }
@@ -211,14 +227,14 @@ fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Daftar Menu Tersimpan (${uiState.daftarMenu.size})",
+                text = "Daftar Menu Tersimpan (${daftarMenu.size})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
         }
 
         // Bagian 3: List Menu dengan Tombol Edit & Hapus
-        items(uiState.daftarMenu, key = { it.id }) { menu ->
+        items(daftarMenu, key = { it.id }) { menu ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
@@ -268,7 +284,7 @@ fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
                         }
 
                         // Tombol Hapus Menu
-                        IconButton(onClick = { viewModel.hapusMenu(menu) }) {
+                        IconButton(onClick = { onHapusMenu(menu) }) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = "Hapus Menu",
@@ -279,5 +295,20 @@ fun AdminMenuScreen(viewModel: CoffeCashViewModel) {
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AdminMenuScreenPreview() {
+    KopiKasTheme {
+        AdminMenuScreen(
+            daftarMenu = listOf(
+                MenuItem(id = 1, nama = "Kopi Susu Gula Aren", kategori = "Coffee", harga = 18000),
+                MenuItem(id = 2, nama = "Americano", kategori = "Coffee", harga = 15000),
+                MenuItem(id = 3, nama = "Matcha Latte", kategori = "Non-Coffee", harga = 20000),
+                MenuItem(id = 4, nama = "Kentang Goreng", kategori = "Camilan", harga = 15000)
+            )
+        )
     }
 }

@@ -62,7 +62,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun CoffeeCashTheme(
+fun KopiKasTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
