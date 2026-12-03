@@ -114,7 +114,7 @@ private fun StatistikKecil(
                 imageVector = ikon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp)
             )
             Column {
                 Text(
