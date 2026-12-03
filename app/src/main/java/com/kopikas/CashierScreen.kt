@@ -36,9 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-// Pemetaan nama menu ke file gambar di res/drawable
+// Pemetaan nama menu ke file gambar di res/drawable (tanpa private agar bisa dipakai AdminMenuScreen)
 @DrawableRes
-private fun dapatkanGambarMenu(menu: MenuItem): Int {
+fun dapatkanGambarMenu(menu: MenuItem): Int {
     val nama = menu.nama.lowercase()
     return when {
         "gula aren" in nama -> R.drawable.img_kopi_gula_aren
@@ -48,6 +48,7 @@ private fun dapatkanGambarMenu(menu: MenuItem): Int {
         "croissant" in nama -> R.drawable.img_croissant_butter
         "kentang" in nama -> R.drawable.img_kentang_goreng
         "nasi ayam teriyaki" in nama -> R.drawable.img_nasi_ayam_teriyaki
+        "lemon" in nama -> R.drawable.img_lemon_mint_squash
         else -> R.drawable.kopikas2
     }
 }
@@ -214,6 +215,7 @@ fun CashierScreen(viewModel: CoffeCashViewModel) {
                     kategori = menu.kategori,
                     harga = formatRupiah(menu.harga),
                     gambarResId = dapatkanGambarMenu(menu),
+                    imagePath = menu.imagePath,
                     onTambahClick = {
                         if (menu.kategori.lowercase() in kategoriMinuman) {
                             suhuDipilih = "Ice"

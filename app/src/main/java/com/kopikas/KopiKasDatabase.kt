@@ -1,12 +1,11 @@
 package com.kopikas
 
 import android.content.Context
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [MenuItem::class, Transaksi::class], version = 2, exportSchema = false)
+@Database(entities = [MenuItem::class, Transaksi::class], version = 3, exportSchema = false)
 abstract class KopiKasDatabase : RoomDatabase() {
     abstract fun kopiKasDao(): KopiKasDao
 

@@ -11,7 +11,8 @@ data class MenuItem(
     val id: Int = 0,
     val nama: String,
     val kategori: String,
-    val harga: Int
+    val harga: Int,
+    val imagePath: String? = null // Menyimpan path foto dari Internal Storage
 )
 
 val KATEGORI_MENU = listOf(
@@ -34,10 +35,12 @@ val DAFTAR_MEJA = listOf(
     "Meja 6",
     "Meja 7",
     "Meja 8",
+    "Meja 9",
+    "Meja 10",
     "Take Away"
 )
 
 fun formatRupiah(nominal: Int): String {
-    val format = NumberFormat.getNumberInstance(Locale("in", "ID"))
+    val format = NumberFormat.getNumberInstance(Locale.forLanguageTag("in-ID"))
     return "Rp ${format.format(nominal)}"
 }

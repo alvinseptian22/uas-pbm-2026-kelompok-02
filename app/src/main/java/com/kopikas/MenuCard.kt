@@ -1,5 +1,6 @@
 package com.kopikas
 
+import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kopikas.ui.theme.KopiKasTheme
+import java.io.File
 
 @Composable
 fun MenuCard(
@@ -48,13 +51,12 @@ fun MenuCard(
     kategori: String,
     harga: String,
     @DrawableRes gambarResId: Int,
+    imagePath: String? = null,
     onTambahClick: () -> Unit = {}
 ) {
-    // 1. Deteksi status apakah tombol sedang ditekan atau tidak
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // 2. Animasi efek tombol naik (offset Y negatif = bergerak ke atas) & sedikit membesar
     val buttonOffsetY by animateDpAsState(
         targetValue = if (isPressed) (-3).dp else 0.dp,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
@@ -65,11 +67,18 @@ fun MenuCard(
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
         label = "buttonScale"
     )
-    // Bayangan tombol menebal saat ditekan/naik
     val buttonElevation by animateDpAsState(
         targetValue = if (isPressed) 10.dp else 4.dp,
         label = "buttonElevation"
     )
+
+    // Cek apakah menu punya foto dari galeri (Internal Storage)
+    val bitmapDariFile = remember(imagePath) {
+        imagePath?.let { path ->
+            val file = File(path)
+            if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+        }
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -84,24 +93,32 @@ fun MenuCard(
                 .fillMaxWidth()
                 .padding(14.dp)
         ) {
-            // Bagian Atas: Gambar di kiri, Informasi Menu di kanan
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 3. Gambar Menu Kopi
-                Image(
-                    painter = painterResource(id = gambarResId),
-                    contentDescription = namaMenu,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .size(88.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                )
+                if (bitmapDariFile != null) {
+                    Image(
+                        bitmap = bitmapDariFile.asImageBitmap(),
+                        contentDescription = namaMenu,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(88.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = gambarResId),
+                        contentDescription = namaMenu,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .size(88.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    )
+                }
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                // 4. Informasi Kategori, Nama Menu, dan Harga
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.Center
@@ -132,7 +149,6 @@ fun MenuCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // 5. Bagian Bawah: Tombol Kustom Melebar Penuh dengan Bayangan & Efek Naik
             Button(
                 onClick = onTambahClick,
                 interactionSource = interactionSource,

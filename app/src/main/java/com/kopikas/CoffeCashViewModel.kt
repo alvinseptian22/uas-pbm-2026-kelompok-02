@@ -324,9 +324,16 @@ class CoffeCashViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // --- CRUD MENU ADMIN DI ROOM ---
-    fun tambahMenu(nama: String, kategori: String, harga: Int) {
+    fun tambahMenu(nama: String, kategori: String, harga: Int, imagePath: String? = null) {
         viewModelScope.launch {
-            dao.insertMenu(MenuItem(nama = nama, kategori = kategori, harga = harga))
+            dao.insertMenu(
+                MenuItem(
+                    nama = nama,
+                    kategori = kategori,
+                    harga = harga,
+                    imagePath = imagePath
+                )
+            )
         }
     }
 
