@@ -3,7 +3,6 @@ package com.kopikas
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.net.Uri
 import android.util.Base64
 import androidx.annotation.DrawableRes
@@ -20,72 +19,6 @@ import androidx.compose.ui.unit.dp
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.util.ArrayDeque
-import kotlin.math.abs
-
-/**
- * Menghapus latar belakang putih/terang yang terhubung dari tepi luar gambar
- * menjadi transparan agar foto produk menyatu dengan kartu UI.
- * Dijalankan hanya 1 kali saat foto dipilih dari galeri.
- */
-fun hapusBackgroundPutih(source: Bitmap, toleransi: Int = 35): Bitmap {
-    val width = source.width
-    val height = source.height
-    if (width <= 0 || height <= 0) return source
-
-    val result = source.copy(Bitmap.Config.ARGB_8888, true)
-    val pixels = IntArray(width * height)
-    result.getPixels(pixels, 0, width, 0, 0, width, height)
-
-    val visited = BooleanArray(width * height)
-    val queue = ArrayDeque<Int>()
-
-    fun isLatarTerang(pixel: Int): Boolean {
-        val alpha = Color.alpha(pixel)
-        if (alpha < 50) return true
-        val r = Color.red(pixel)
-        val g = Color.green(pixel)
-        val b = Color.blue(pixel)
-        return r >= (255 - toleransi) &&
-                g >= (255 - toleransi) &&
-                b >= (255 - toleransi) &&
-                abs(r - g) <= 20 &&
-                abs(g - b) <= 20
-    }
-
-    fun tambahKeAntrean(x: Int, y: Int) {
-        if (x !in 0 until width || y !in 0 until height) return
-        val idx = y * width + x
-        if (!visited[idx] && isLatarTerang(pixels[idx])) {
-            visited[idx] = true
-            queue.add(idx)
-        }
-    }
-
-    for (x in 0 until width) {
-        tambahKeAntrean(x, 0)
-        tambahKeAntrean(x, height - 1)
-    }
-    for (y in 0 until height) {
-        tambahKeAntrean(0, y)
-        tambahKeAntrean(width - 1, y)
-    }
-
-    while (queue.isNotEmpty()) {
-        val idx = queue.removeFirst()
-        pixels[idx] = Color.TRANSPARENT
-        val x = idx % width
-        val y = idx / width
-
-        tambahKeAntrean(x + 1, y)
-        tambahKeAntrean(x - 1, y)
-        tambahKeAntrean(x, y + 1)
-        tambahKeAntrean(x, y - 1)
-    }
-
-    result.setPixels(pixels, 0, width, 0, 0, width, height)
-    return result
-}
 
 fun simpanGambarKeInternalStorage(context: Context, uri: Uri): String? {
     return try {
@@ -109,12 +42,10 @@ fun simpanGambarKeInternalStorage(context: Context, uri: Uri): String? {
             bitmapAsli
         }
 
-        val bitmapTransparan = hapusBackgroundPutih(bitmapSkala)
-
         val namaFile = "menu_${System.currentTimeMillis()}.png"
         val fileTujuan = File(context.filesDir, namaFile)
         FileOutputStream(fileTujuan).use { output ->
-            bitmapTransparan.compress(Bitmap.CompressFormat.PNG, 100, output)
+            bitmapSkala.compress(Bitmap.CompressFormat.PNG, 100, output)
         }
         fileTujuan.absolutePath
     } catch (_: Exception) {
@@ -203,7 +134,7 @@ fun GambarMenuTampilan(
         Image(
             bitmap = bitmapDariFile.asImageBitmap(),
             contentDescription = menu.nama,
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.Crop,
             modifier = roundedModifier
         )
     } else {
