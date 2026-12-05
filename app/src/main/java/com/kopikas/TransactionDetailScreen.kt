@@ -177,7 +177,7 @@ fun TransactionDetailScreen(
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(280.dp)
+                                .height(300.dp)
                                 .clip(RoundedCornerShape(12.dp))
                         )
                     }
