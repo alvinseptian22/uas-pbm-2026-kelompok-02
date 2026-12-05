@@ -4,16 +4,21 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
 
-@Entity(tableName = "menus")
+@Entity(tableName = MenuItem.TABLE_NAME)
 data class MenuItem(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val nama: String,
     val kategori: String,
     val harga: Int,
-    val imagePath: String? = null // Menyimpan path foto dari Internal Storage
-)
+    val imagePath: String? = null
+) {
+    companion object {
+        const val TABLE_NAME = "menus"
+    }
+}
 
 val KATEGORI_MENU = listOf(
     "Coffee",
@@ -26,21 +31,15 @@ val KATEGORI_MENU = listOf(
 
 val FILTER_KATEGORI = listOf("Semua") + KATEGORI_MENU
 
-val DAFTAR_MEJA = listOf(
-    "Meja 1",
-    "Meja 2",
-    "Meja 3",
-    "Meja 4",
-    "Meja 5",
-    "Meja 6",
-    "Meja 7",
-    "Meja 8",
-    "Meja 9",
-    "Meja 10",
-    "Take Away"
-)
+val DAFTAR_MEJA = List(10) { index -> "Meja ${index + 1}" } + "Take Away"
 
-fun formatRupiah(nominal: Int): String {
-    val format = NumberFormat.getNumberInstance(Locale.forLanguageTag("in-ID"))
-    return "Rp ${format.format(nominal)}"
+private val rupiahFormatter: NumberFormat by lazy {
+    NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
+}
+
+fun formatRupiah(nominal: Int): String = formatRupiah(nominal.toLong())
+
+fun formatRupiah(nominal: Long): String {
+    val prefix = if (nominal < 0) "- Rp " else "Rp "
+    return "$prefix${rupiahFormatter.format(abs(nominal))}"
 }
