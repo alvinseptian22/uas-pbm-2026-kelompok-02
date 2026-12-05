@@ -71,7 +71,8 @@ fun TransactionDetailScreen(
             Text(
                 text = "Maaf, data transaksi tidak tersedia.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.Medium
             )
         } else {
             Card(
