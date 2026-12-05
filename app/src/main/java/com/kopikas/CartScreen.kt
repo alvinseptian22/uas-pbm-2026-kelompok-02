@@ -664,6 +664,10 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                 }
 
                 Button(
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF2E7D32),
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         val waktuSekarang = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
                             .format(Date())
