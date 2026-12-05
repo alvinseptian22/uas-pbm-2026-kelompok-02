@@ -1,8 +1,5 @@
 package com.kopikas
 
-import android.content.Context
-import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.HideImage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,59 +55,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kopikas.ui.theme.KopiKasTheme
-import java.io.File
-import java.io.FileOutputStream
-
-// 1. Fungsi menyalin foto dari galeri ke Internal Storage aplikasi agar tidak hilang
-fun simpanGambarKeInternalStorage(context: Context, uri: Uri): String? {
-    return try {
-        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-        val namaFile = "menu_${System.currentTimeMillis()}.jpg"
-        val fileTujuan = File(context.filesDir, namaFile)
-        FileOutputStream(fileTujuan).use { output ->
-            inputStream.copyTo(output)
-        }
-        inputStream.close()
-        fileTujuan.absolutePath
-    } catch (_: Exception) {
-        null
-    }
-}
-
-// 2. Komponen penampil gambar (otomatis memilih foto galeri jika ada, atau gambar drawable bawaan)
-@Composable
-fun GambarMenuTampilan(
-    menu: MenuItem,
-    modifier: Modifier = Modifier
-) {
-    val bitmapDariFile = remember(menu.imagePath) {
-        menu.imagePath?.let { path ->
-            val file = File(path)
-            if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
-        }
-    }
-
-    if (bitmapDariFile != null) {
-        Image(
-            bitmap = bitmapDariFile.asImageBitmap(),
-            contentDescription = menu.nama,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-        )
-    } else {
-        Image(
-            painter = painterResource(id = dapatkanGambarMenu(menu)),
-            contentDescription = menu.nama,
-            contentScale = ContentScale.Fit,
-            modifier = modifier
-        )
-    }
-}
 
 @Composable
 fun AdminMenuScreen(viewModel: KopiKasViewModel) {
@@ -132,60 +84,71 @@ fun AdminMenuScreen(
 ) {
     val context = LocalContext.current
 
-    // State untuk form tambah menu baru
+    // State form tambah menu
     var namaInput by remember { mutableStateOf("") }
     var hargaInput by remember { mutableStateOf("") }
     var kategoriInput by remember { mutableStateOf(KATEGORI_MENU.first()) }
     var imagePathInput by remember { mutableStateOf<String?>(null) }
 
-    // State untuk dialog edit menu
+    // State dialog edit menu
     var menuDiedit by remember { mutableStateOf<MenuItem?>(null) }
     var namaEdit by remember { mutableStateOf("") }
     var hargaEdit by remember { mutableStateOf("") }
     var kategoriEdit by remember { mutableStateOf(KATEGORI_MENU.first()) }
     var imagePathEdit by remember { mutableStateOf<String?>(null) }
 
-    // State untuk dialog konfirmasi hapus menu
+    // State dialog konfirmasi hapus menu
     var menuDihapus by remember { mutableStateOf<MenuItem?>(null) }
 
-    // Photo Picker untuk form Tambah Menu
+    // Photo Picker Tambah Menu
     val pickerTambahLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            imagePathInput = simpanGambarKeInternalStorage(context, uri)
+            val pathBaru = simpanGambarKeInternalStorage(context, uri)
+            if (pathBaru != null) {
+                hapusFileGambarLama(imagePathInput)
+                imagePathInput = pathBaru
+            }
         }
     }
 
-    // Photo Picker untuk dialog Edit Menu
+    // Photo Picker Edit Menu
     val pickerEditLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            imagePathEdit = simpanGambarKeInternalStorage(context, uri)
+            val pathBaru = simpanGambarKeInternalStorage(context, uri)
+            if (pathBaru != null) {
+                if (imagePathEdit != menuDiedit?.imagePath) {
+                    hapusFileGambarLama(imagePathEdit)
+                }
+                imagePathEdit = pathBaru
+            }
         }
     }
 
     // Dialog Edit Menu
     menuDiedit?.let { menu ->
         val previewEditBitmap = remember(imagePathEdit) {
-            imagePathEdit?.let { path ->
-                val file = File(path)
-                if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
-            }
+            muatBitmapAman(imagePathEdit)
         }
 
         AlertDialog(
-            onDismissRequest = { menuDiedit = null },
+            onDismissRequest = {
+                if (imagePathEdit != menu.imagePath) {
+                    hapusFileGambarLama(imagePathEdit)
+                }
+                menuDiedit = null
+            },
             title = {
                 Text(
-                    text = "Edit Menu",
+                    text = stringResource(R.string.title_edit_menu),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Pratinjau & Tombol Ganti Foto pada Dialog Edit
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -193,55 +156,87 @@ fun AdminMenuScreen(
                         if (previewEditBitmap != null) {
                             Image(
                                 bitmap = previewEditBitmap.asImageBitmap(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
+                                contentDescription = stringResource(R.string.cd_selected_menu_photo),
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .size(64.dp)
+                                    .size(72.dp)
                                     .clip(RoundedCornerShape(12.dp))
                             )
                         } else {
                             Image(
                                 painter = painterResource(id = dapatkanGambarMenu(menu)),
-                                contentDescription = null,
+                                contentDescription = menu.nama,
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .size(64.dp)
+                                    .size(72.dp)
                                     .clip(RoundedCornerShape(12.dp))
                             )
                         }
 
-                        OutlinedButton(
-                            onClick = {
-                                pickerEditLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    pickerEditLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            ) {
+                                Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (imagePathEdit == null) {
+                                        stringResource(R.string.btn_select_photo)
+                                    } else {
+                                        stringResource(R.string.btn_change_photo)
+                                    }
                                 )
                             }
-                        ) {
-                            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Ganti Foto")
+
+                            if (imagePathEdit != null) {
+                                TextButton(
+                                    onClick = {
+                                        if (imagePathEdit != menu.imagePath) {
+                                            hapusFileGambarLama(imagePathEdit)
+                                        }
+                                        imagePathEdit = null
+                                    },
+                                    colors = ButtonDefaults.textButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.error
+                                    ),
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.HideImage,
+                                        contentDescription = stringResource(R.string.cd_remove_photo),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.btn_remove_photo))
+                                }
+                            }
                         }
                     }
 
                     OutlinedTextField(
                         value = namaEdit,
                         onValueChange = { namaEdit = it },
-                        label = { Text("Nama Menu") },
+                        label = { Text(stringResource(R.string.label_menu_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     OutlinedTextField(
                         value = hargaEdit,
-                        onValueChange = { hargaEdit = it },
-                        label = { Text("Harga (Rp)") },
+                        onValueChange = { hargaEdit = it.filter { char -> char.isDigit() } },
+                        label = { Text(stringResource(R.string.label_menu_price)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Text(
-                        text = "Pilih Kategori:",
+                        text = stringResource(R.string.label_select_category),
                         style = MaterialTheme.typography.labelLarge
                     )
 
@@ -253,35 +248,49 @@ fun AdminMenuScreen(
                             FilterChip(
                                 selected = kategoriEdit.equals(kategori, ignoreCase = true),
                                 onClick = { kategoriEdit = kategori },
-                                label = { Text(kategori) }
+                                label = { Text(kategori) },
+                                modifier = Modifier.sizeIn(minHeight = 48.dp)
                             )
                         }
                     }
                 }
             },
             confirmButton = {
+                val hargaBaru = hargaEdit.toIntOrNull() ?: 0
+                val isFormEditValid = namaEdit.isNotBlank() && hargaBaru > 0
+
                 Button(
+                    enabled = isFormEditValid,
                     onClick = {
-                        val hargaBaru = hargaEdit.toIntOrNull() ?: 0
-                        if (namaEdit.isNotBlank() && hargaBaru > 0) {
-                            onUbahMenu(
-                                menu.copy(
-                                    nama = namaEdit.trim(),
-                                    kategori = kategoriEdit,
-                                    harga = hargaBaru,
-                                    imagePath = imagePathEdit
-                                )
-                            )
-                            menuDiedit = null
+                        if (imagePathEdit != menu.imagePath) {
+                            hapusFileGambarLama(menu.imagePath)
                         }
-                    }
+                        onUbahMenu(
+                            menu.copy(
+                                nama = namaEdit.trim(),
+                                kategori = kategoriEdit,
+                                harga = hargaBaru,
+                                imagePath = imagePathEdit
+                            )
+                        )
+                        menuDiedit = null
+                    },
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
-                    Text("Simpan Perubahan")
+                    Text(stringResource(R.string.btn_save_changes))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { menuDiedit = null }) {
-                    Text("Batal")
+                TextButton(
+                    onClick = {
+                        if (imagePathEdit != menu.imagePath) {
+                            hapusFileGambarLama(imagePathEdit)
+                        }
+                        menuDiedit = null
+                    },
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.btn_cancel))
                 }
             }
         )
@@ -293,30 +302,35 @@ fun AdminMenuScreen(
             onDismissRequest = { menuDihapus = null },
             title = {
                 Text(
-                    text = "Hapus Menu",
+                    text = stringResource(R.string.title_delete_menu),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
-                Text(text = "Apakah Anda yakin ingin menghapus menu \"${menu.nama}\"?")
+                Text(text = stringResource(R.string.msg_confirm_delete_menu, menu.nama))
             },
             confirmButton = {
                 Button(
                     onClick = {
+                        hapusFileGambarLama(menu.imagePath)
                         onHapusMenu(menu)
                         menuDihapus = null
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
-                    )
+                    ),
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.btn_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { menuDihapus = null }) {
-                    Text("Batal")
+                TextButton(
+                    onClick = { menuDihapus = null },
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.btn_cancel))
                 }
             }
         )
@@ -327,13 +341,10 @@ fun AdminMenuScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Bagian 1: Form Tambah Menu Baru + Pilih Foto Galeri
+        // Bagian 1: Form Tambah Menu Baru
         item {
             val previewInputBitmap = remember(imagePathInput) {
-                imagePathInput?.let { path ->
-                    val file = File(path)
-                    if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
-                }
+                muatBitmapAman(imagePathInput)
             }
 
             Card(
@@ -348,12 +359,11 @@ fun AdminMenuScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Tambah Menu Baru",
+                        text = stringResource(R.string.title_add_menu),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
-                    // Area Pilih Foto dari Galeri
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -374,14 +384,14 @@ fun AdminMenuScreen(
                             if (previewInputBitmap != null) {
                                 Image(
                                     bitmap = previewInputBitmap.asImageBitmap(),
-                                    contentDescription = "Foto Menu Dipilih",
-                                    contentScale = ContentScale.Crop,
+                                    contentDescription = stringResource(R.string.cd_selected_menu_photo),
+                                    contentScale = ContentScale.Fit,
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
                                 Icon(
                                     imageVector = Icons.Rounded.AddPhotoAlternate,
-                                    contentDescription = "Pilih Foto",
+                                    contentDescription = stringResource(R.string.cd_select_photo),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(30.dp)
                                 )
@@ -389,18 +399,51 @@ fun AdminMenuScreen(
                         }
 
                         Column(modifier = Modifier.weight(1f)) {
-                            OutlinedButton(
-                                onClick = {
-                                    pickerTambahLauncher.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                },
-                                shape = RoundedCornerShape(10.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(if (imagePathInput == null) "Pilih Foto Menu" else "Ganti Foto")
+                                OutlinedButton(
+                                    onClick = {
+                                        pickerTambahLauncher.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                ) {
+                                    Text(
+                                        text = if (imagePathInput == null) {
+                                            stringResource(R.string.btn_select_photo)
+                                        } else {
+                                            stringResource(R.string.btn_change_photo)
+                                        }
+                                    )
+                                }
+
+                                if (imagePathInput != null) {
+                                    IconButton(
+                                        onClick = {
+                                            hapusFileGambarLama(imagePathInput)
+                                            imagePathInput = null
+                                        },
+                                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.HideImage,
+                                            contentDescription = stringResource(R.string.cd_remove_photo),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
                             }
+
                             Text(
-                                text = if (imagePathInput == null) "Opsional (ambil dari galeri)" else "Foto siap disimpan",
+                                text = if (imagePathInput == null) {
+                                    stringResource(R.string.hint_photo_optional)
+                                } else {
+                                    stringResource(R.string.hint_photo_ready)
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
@@ -410,22 +453,22 @@ fun AdminMenuScreen(
                     OutlinedTextField(
                         value = namaInput,
                         onValueChange = { namaInput = it },
-                        label = { Text("Nama Menu") },
+                        label = { Text(stringResource(R.string.label_menu_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     OutlinedTextField(
                         value = hargaInput,
-                        onValueChange = { hargaInput = it },
-                        label = { Text("Harga (Rp)") },
+                        onValueChange = { hargaInput = it.filter { char -> char.isDigit() } },
+                        label = { Text(stringResource(R.string.label_menu_price)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Text(
-                        text = "Pilih Kategori:",
+                        text = stringResource(R.string.label_select_category),
                         style = MaterialTheme.typography.labelLarge
                     )
 
@@ -437,25 +480,29 @@ fun AdminMenuScreen(
                             FilterChip(
                                 selected = kategoriInput == kategori,
                                 onClick = { kategoriInput = kategori },
-                                label = { Text(kategori) }
+                                label = { Text(kategori) },
+                                modifier = Modifier.sizeIn(minHeight = 48.dp)
                             )
                         }
                     }
 
+                    val hargaAngka = hargaInput.toIntOrNull() ?: 0
+                    val isFormTambahValid = namaInput.isNotBlank() && hargaAngka > 0
+
                     Button(
+                        enabled = isFormTambahValid,
                         onClick = {
-                            val hargaAngka = hargaInput.toIntOrNull() ?: 0
-                            if (namaInput.isNotBlank() && hargaAngka > 0) {
-                                onTambahMenu(namaInput.trim(), kategoriInput, hargaAngka, imagePathInput)
-                                namaInput = ""
-                                hargaInput = ""
-                                imagePathInput = null
-                            }
+                            onTambahMenu(namaInput.trim(), kategoriInput, hargaAngka, imagePathInput)
+                            namaInput = ""
+                            hargaInput = ""
+                            imagePathInput = null
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Simpan Menu")
+                        Text(stringResource(R.string.btn_save_menu))
                     }
                 }
             }
@@ -465,13 +512,13 @@ fun AdminMenuScreen(
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Daftar Menu Tersimpan (${daftarMenu.size})",
+                text = stringResource(R.string.title_saved_menu_list, daftarMenu.size),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
         }
 
-        // Bagian 3: List Menu dengan Gambar, Tombol Edit & Hapus
+        // Bagian 3: List Menu
         items(daftarMenu, key = { it.id }) { menu ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -484,7 +531,6 @@ fun AdminMenuScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Gambar Menu di sebelah kiri daftar
                     GambarMenuTampilan(
                         menu = menu,
                         modifier = Modifier
@@ -513,7 +559,6 @@ fun AdminMenuScreen(
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Tombol Edit Menu
                         IconButton(
                             onClick = {
                                 menuDiedit = menu
@@ -523,20 +568,23 @@ fun AdminMenuScreen(
                                     it.equals(menu.kategori, ignoreCase = true)
                                 } ?: menu.kategori
                                 imagePathEdit = menu.imagePath
-                            }
+                            },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Edit,
-                                contentDescription = "Edit Menu",
+                                contentDescription = stringResource(R.string.cd_edit_menu),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
 
-                        // Tombol Hapus Menu (memunculkan dialog konfirmasi)
-                        IconButton(onClick = { menuDihapus = menu }) {
+                        IconButton(
+                            onClick = { menuDihapus = menu },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
-                                contentDescription = "Hapus Menu",
+                                contentDescription = stringResource(R.string.cd_delete_menu),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
