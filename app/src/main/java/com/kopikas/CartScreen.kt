@@ -704,13 +704,13 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                     Text(
                         text = when {
                             metodePembayaran == "Tunai" && (uangTunaiInput.isEmpty() || siapBayar) ->
-                                "Bayar Tunai $mejaTerpilih"
+                                "Bayar"
                             metodePembayaran == "Tunai" ->
-                                "Uang Tunai Kurang"
+                                "Uang Kurang"
                             siapBayar ->
-                                "Konfirmasi & Simpan Bukti $metodePembayaran"
+                                "Konfirmasi Pembayaran"
                             else ->
-                                "Ambil Foto Bukti Dulu"
+                                "Foto Bukti"
                         }
                     )
                 }
