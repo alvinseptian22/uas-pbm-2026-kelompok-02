@@ -10,12 +10,18 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface KopiKasDao {
-    // --- PERINTAH TABEL MENU ---
+    // --- OPERASI TABEL MENU ---
     @Query("SELECT * FROM menus ORDER BY id ASC")
     fun getAllMenus(): Flow<List<MenuItem>>
 
+    @Query("SELECT COUNT(*) FROM menus")
+    suspend fun getMenuCount(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMenu(menu: MenuItem)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllMenus(menus: List<MenuItem>)
 
     @Update
     suspend fun updateMenu(menu: MenuItem)
@@ -23,10 +29,13 @@ interface KopiKasDao {
     @Delete
     suspend fun deleteMenu(menu: MenuItem)
 
-    // --- PERINTAH TABEL TRANSAKSI ---
+    // --- OPERASI TABEL TRANSAKSI ---
     @Query("SELECT * FROM transactions ORDER BY id DESC")
     fun getAllTransactions(): Flow<List<Transaksi>>
 
-    @Insert
+    @Query("SELECT * FROM transactions WHERE id = :transaksiId LIMIT 1")
+    fun getTransactionById(transaksiId: Int): Flow<Transaksi?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransaction(transaksi: Transaksi)
 }
