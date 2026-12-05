@@ -60,7 +60,7 @@ fun TransactionDetailScreen(
                 )
             }
             Text(
-                text = "Detail Struk #$transaksiId",
+                text = "Rincian Transaksi #$transaksiId",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
