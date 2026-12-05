@@ -62,7 +62,8 @@ fun TransactionDetailScreen(
             Text(
                 text = "Rincian Transaksi #$transaksiId",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
