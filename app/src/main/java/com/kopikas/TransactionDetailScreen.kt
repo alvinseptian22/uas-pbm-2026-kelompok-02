@@ -120,7 +120,7 @@ fun TransactionDetailScreen(
                     HorizontalDivider()
 
                     Text(
-                        text = "Rincian Pesanan",
+                        text = "Detail Pesanan",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
