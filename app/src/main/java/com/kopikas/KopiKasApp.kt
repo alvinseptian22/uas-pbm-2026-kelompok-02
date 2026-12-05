@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -34,17 +35,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.kopikas.ui.theme.KopiKasTheme
+
+private object KopiKasRoutes {
+    const val SPLASH = "splash"
+    const val KASIR = "kasir"
+    const val KERANJANG = "keranjang"
+    const val RIWAYAT = "riwayat"
+    const val ADMIN = "admin"
+    const val PENGATURAN = "pengaturan"
+    const val ARG_TRANSAKSI_ID = "transaksiId"
+    const val DETAIL_TRANSAKSI_PATTERN = "detail_transaksi/{$ARG_TRANSAKSI_ID}"
+
+    fun detailTransaksi(id: Int): String = "detail_transaksi/$id"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,19 +71,22 @@ fun KopiKasApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val ruteAktif = navBackStackEntry?.destination?.route
 
-    val sembunyikanBar = ruteAktif == "splash" ||
+    val sembunyikanBar = ruteAktif == KopiKasRoutes.SPLASH ||
             ruteAktif?.startsWith("detail_transaksi") == true ||
-            ruteAktif == "pengaturan"
+            ruteAktif == KopiKasRoutes.PENGATURAN
 
     // Dialog hasil tarik data REST API
     uiState.pesanApi?.let { pesan ->
         AlertDialog(
             onDismissRequest = { sharedViewModel.hapusPesanApi() },
-            title = { Text("Sinkronisasi Server") },
+            title = { Text(stringResource(R.string.dialog_server_sync_title)) },
             text = { Text(pesan) },
             confirmButton = {
-                TextButton(onClick = { sharedViewModel.hapusPesanApi() }) {
-                    Text("OK")
+                TextButton(
+                    onClick = { sharedViewModel.hapusPesanApi() },
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Text(stringResource(R.string.btn_ok))
                 }
             }
         )
@@ -82,7 +100,7 @@ fun KopiKasApp(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Image(
                                 painter = painterResource(id = R.drawable.kopikas2),
-                                contentDescription = "Logo Kafe",
+                                contentDescription = stringResource(R.string.cd_cafe_logo),
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
@@ -100,32 +118,36 @@ fun KopiKasApp(
                         if (uiState.isLoadingApi) {
                             CircularProgressIndicator(
                                 modifier = Modifier
-                                    .padding(end = 8.dp)
+                                    .padding(end = 12.dp)
                                     .size(20.dp),
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            IconButton(onClick = { sharedViewModel.sinkronkanMenuOnline() }) {
+                            IconButton(
+                                onClick = { sharedViewModel.sinkronkanMenuOnline() },
+                                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Rounded.CloudDownload,
-                                    contentDescription = "Tarik Menu REST API"
+                                    contentDescription = stringResource(R.string.cd_sync_menu_api)
                                 )
                             }
                         }
 
-                        // 2. Tombol Pengaturan (tepat di samping REST API)
+                        // 2. Tombol Pengaturan
                         IconButton(
                             onClick = {
-                                if (ruteAktif != "pengaturan") {
-                                    navController.navigate("pengaturan") {
+                                if (ruteAktif != KopiKasRoutes.PENGATURAN) {
+                                    navController.navigate(KopiKasRoutes.PENGATURAN) {
                                         launchSingleTop = true
                                     }
                                 }
-                            }
+                            },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Settings,
-                                contentDescription = "Pengaturan"
+                                contentDescription = stringResource(R.string.cd_settings)
                             )
                         }
                     }
@@ -136,14 +158,20 @@ fun KopiKasApp(
             if (!sembunyikanBar) {
                 NavigationBar {
                     NavigationBarItem(
-                        selected = ruteAktif == "kasir",
-                        onClick = { navController.navigate("kasir") },
+                        selected = ruteAktif == KopiKasRoutes.KASIR,
+                        onClick = { navController.navigateTab(KopiKasRoutes.KASIR) },
                         icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                        label = { Text("Kasir", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = {
+                            Text(
+                                text = stringResource(R.string.nav_cashier),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                     NavigationBarItem(
-                        selected = ruteAktif == "keranjang",
-                        onClick = { navController.navigate("keranjang") },
+                        selected = ruteAktif == KopiKasRoutes.KERANJANG,
+                        onClick = { navController.navigateTab(KopiKasRoutes.KERANJANG) },
                         icon = {
                             BadgedBox(
                                 badge = {
@@ -157,19 +185,37 @@ fun KopiKasApp(
                                 Icon(Icons.Default.ShoppingCart, contentDescription = null)
                             }
                         },
-                        label = { Text("Keranjang", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = {
+                            Text(
+                                text = stringResource(R.string.nav_cart),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                     NavigationBarItem(
-                        selected = ruteAktif == "riwayat",
-                        onClick = { navController.navigate("riwayat") },
+                        selected = ruteAktif == KopiKasRoutes.RIWAYAT,
+                        onClick = { navController.navigateTab(KopiKasRoutes.RIWAYAT) },
                         icon = { Icon(Icons.Default.List, contentDescription = null) },
-                        label = { Text("Laporan", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = {
+                            Text(
+                                text = stringResource(R.string.nav_report),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                     NavigationBarItem(
-                        selected = ruteAktif == "admin",
-                        onClick = { navController.navigate("admin") },
+                        selected = ruteAktif == KopiKasRoutes.ADMIN,
+                        onClick = { navController.navigateTab(KopiKasRoutes.ADMIN) },
                         icon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                        label = { Text("Admin", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = {
+                            Text(
+                                text = stringResource(R.string.nav_admin),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                 }
             }
@@ -177,41 +223,44 @@ fun KopiKasApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "splash",
+            startDestination = KopiKasRoutes.SPLASH,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("splash") {
+            composable(KopiKasRoutes.SPLASH) {
                 SplashScreen(
                     onSelesai = {
-                        navController.navigate("kasir") {
-                            popUpTo("splash") { inclusive = true }
+                        navController.navigate(KopiKasRoutes.KASIR) {
+                            popUpTo(KopiKasRoutes.SPLASH) { inclusive = true }
+                            launchSingleTop = true
                         }
                     }
                 )
             }
-            composable("kasir") { CashierScreen(sharedViewModel) }
-            composable("keranjang") { CartScreen(sharedViewModel) }
-            composable("riwayat") {
+            composable(KopiKasRoutes.KASIR) { CashierScreen(sharedViewModel) }
+            composable(KopiKasRoutes.KERANJANG) { CartScreen(sharedViewModel) }
+            composable(KopiKasRoutes.RIWAYAT) {
                 HistoryScreen(
                     viewModel = sharedViewModel,
                     onPilihTransaksi = { id ->
-                        navController.navigate("detail_transaksi/$id")
+                        navController.navigate(KopiKasRoutes.detailTransaksi(id)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
             composable(
-                route = "detail_transaksi/{transaksiId}",
-                arguments = listOf(navArgument("transaksiId") { type = NavType.IntType })
+                route = KopiKasRoutes.DETAIL_TRANSAKSI_PATTERN,
+                arguments = listOf(navArgument(KopiKasRoutes.ARG_TRANSAKSI_ID) { type = NavType.IntType })
             ) { backStackEntry ->
-                val id = backStackEntry.arguments?.getInt("transaksiId") ?: 0
+                val id = backStackEntry.arguments?.getInt(KopiKasRoutes.ARG_TRANSAKSI_ID) ?: 0
                 TransactionDetailScreen(
                     transaksiId = id,
                     viewModel = sharedViewModel,
                     onKembali = { navController.popBackStack() }
                 )
             }
-            composable("admin") { AdminMenuScreen(sharedViewModel) }
-            composable("pengaturan") {
+            composable(KopiKasRoutes.ADMIN) { AdminMenuScreen(sharedViewModel) }
+            composable(KopiKasRoutes.PENGATURAN) {
                 SettingsScreen(
                     viewModel = sharedViewModel,
                     onKembali = { navController.popBackStack() }
@@ -221,10 +270,12 @@ fun KopiKasApp(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun KopiKasAppPreview() {
-    KopiKasTheme {
-        KopiKasApp()
+private fun NavHostController.navigateTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
     }
 }
