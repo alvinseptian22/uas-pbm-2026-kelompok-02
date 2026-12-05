@@ -68,7 +68,7 @@ fun TransactionDetailScreen(
 
         if (transaksi == null) {
             Text(
-                text = "Data transaksi tidak ditemukan.",
+                text = "Maaf, data transaksi tidak tersedia.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary
             )
