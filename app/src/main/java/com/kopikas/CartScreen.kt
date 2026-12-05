@@ -718,6 +718,15 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                         }
                     )
                 }
+                if (siapBayar) {
+                    Text(
+                        text = "Pembayaran siap diproses.",
+                        color = Color(0xFF2E7D32),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }
