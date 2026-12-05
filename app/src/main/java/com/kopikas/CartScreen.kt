@@ -381,6 +381,7 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                                 viewModel.pilihMeja(meja)
                                 uangTunaiInput = ""
                                 fotoBuktiBitmap = null
+                                metodePembayaran = "Tunai"
                             },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
