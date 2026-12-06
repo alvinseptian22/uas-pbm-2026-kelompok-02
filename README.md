@@ -57,10 +57,6 @@ Identitas Kelompok
 | 6	| DashboardScreen | <img width="1080" height="2400" alt="Screenshot_20261206_001456" src="https://github.com/user-attachments/assets/5f33a1c6-6154-4d45-abe8-73a7f5d05ec4" /> | <img width="1080" height="2400" alt="Screenshot_20261206_004840" src="https://github.com/user-attachments/assets/81e863c9-922a-4442-ba7a-f48a05dd3ef7" /> |
 | 7 | SettingsScreen | <img width="1080" height="2400" alt="Screenshot_20261206_001540" src="https://github.com/user-attachments/assets/20fb1d60-6369-47aa-a642-d41645fb2acc" /> | <img width="1080" height="2400" alt="Screenshot_20261206_004819" src="https://github.com/user-attachments/assets/72bb8181-e5f7-4eb0-8557-9574c0231bde" /> |
 
-## Video Youtube
-
-[https://youtu.be/YqpIc24boBE]
-
 ## Cara Menjalankan Proyek
 
 1. Clone repositori:
