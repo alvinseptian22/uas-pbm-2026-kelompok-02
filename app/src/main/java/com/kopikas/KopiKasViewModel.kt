@@ -2,6 +2,7 @@ package com.kopikas
 
 import android.app.Application
 import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -31,16 +32,15 @@ data class KopiKasUiState(
     val daftarPengeluaran: List<PengeluaranItem> = emptyList(),
     val isLoadingApi: Boolean = false,
     val pesanApi: String? = null,
-    // Preferensi Pengguna
     val isDarkMode: Boolean = false,
-    val namaKafe: String = "KopiKas",
-    val alamatKafe: String = "Meulaboh • Specialty Coffee",
-    val namaKasir: String = "Kasir 1",
-    val pesanStruk: String = "Terima kasih telah berkunjung!",
+    val namaKafe: String = "",
+    val alamatKafe: String = "",
+    val namaKasir: String = "",
+    val pesanStruk: String = "",
     val tampilkanNominalCepat: Boolean = true
 ) {
     val keranjang: List<CartItem>
-        get() = mejaAktif?.let { keranjangPerMeja[it] } ?: emptyList()
+        get() = mejaAktif?.let { keranjangPerMeja[it] }.orEmpty()
 
     val totalItemKeranjang: Int
         get() = keranjangPerMeja.values.sumOf { list -> list.sumOf { it.jumlah } }
@@ -49,16 +49,43 @@ data class KopiKasUiState(
         get() = keranjang.sumOf { it.subtotal }
 
     val mejaTerisi: List<String>
-        get() = DAFTAR_MEJA.filter { (keranjangPerMeja[it]?.isNotEmpty()) == true }
+        get() = DAFTAR_MEJA.filter { keranjangPerMeja[it]?.isNotEmpty() == true }
 }
 
 class KopiKasViewModel(application: Application) : AndroidViewModel(application) {
+
+    companion object {
+        private const val PREFS_KEUANGAN = "kopikas_keuangan"
+        private const val PREFS_SETTINGS = "kopikas_settings"
+
+        private const val KEY_LIST_PENGELUARAN = "list_pengeluaran"
+        private const val KEY_DARK_MODE = "is_dark_mode"
+        private const val KEY_NAMA_KAFE = "nama_kafe"
+        private const val KEY_ALAMAT_KAFE = "alamat_kafe"
+        private const val KEY_NAMA_KASIR = "nama_kasir"
+        private const val KEY_PESAN_STRUK = "pesan_struk"
+        private const val KEY_NOMINAL_CEPAT = "tampilkan_nominal_cepat"
+    }
+
+    private val appContext = application.applicationContext
     private val dao = KopiKasDatabase.getDatabase(application).kopiKasDao()
-    private val prefsKeuangan = application.getSharedPreferences("kopikas_keuangan", Context.MODE_PRIVATE)
-    private val prefsUser = application.getSharedPreferences("kopikas_settings", Context.MODE_PRIVATE)
+    private val prefsKeuangan = application.getSharedPreferences(PREFS_KEUANGAN, Context.MODE_PRIVATE)
+    private val prefsUser = application.getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
     private val gson = Gson()
 
-    private val _uiState = MutableStateFlow(KopiKasUiState())
+    private val defaultNamaKafe = appContext.getString(R.string.default_cafe_name)
+    private val defaultAlamatKafe = appContext.getString(R.string.default_cafe_address)
+    private val defaultNamaKasir = appContext.getString(R.string.default_cashier_name)
+    private val defaultPesanStruk = appContext.getString(R.string.default_receipt_message)
+
+    private val _uiState = MutableStateFlow(
+        KopiKasUiState(
+            namaKafe = defaultNamaKafe,
+            alamatKafe = defaultAlamatKafe,
+            namaKasir = defaultNamaKasir,
+            pesanStruk = defaultPesanStruk
+        )
+    )
     val uiState: StateFlow<KopiKasUiState> = _uiState.asStateFlow()
 
     private var sudahCekDataAwal = false
@@ -90,25 +117,23 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     private fun muatPreferensiPengguna() {
         _uiState.update {
             it.copy(
-                isDarkMode = prefsUser.getBoolean("is_dark_mode", false),
-                namaKafe = prefsUser.getString("nama_kafe", "KopiKas") ?: "KopiKas",
-                alamatKafe = prefsUser.getString("alamat_kafe", "Meulaboh • Specialty Coffee")
-                    ?: "Meulaboh • Specialty Coffee",
-                namaKasir = prefsUser.getString("nama_kasir", "Kasir 1") ?: "Kasir 1",
-                pesanStruk = prefsUser.getString("pesan_struk", "Terima kasih telah berkunjung!")
-                    ?: "Terima kasih telah berkunjung!",
-                tampilkanNominalCepat = prefsUser.getBoolean("tampilkan_nominal_cepat", true)
+                isDarkMode = prefsUser.getBoolean(KEY_DARK_MODE, false),
+                namaKafe = prefsUser.getString(KEY_NAMA_KAFE, defaultNamaKafe) ?: defaultNamaKafe,
+                alamatKafe = prefsUser.getString(KEY_ALAMAT_KAFE, defaultAlamatKafe) ?: defaultAlamatKafe,
+                namaKasir = prefsUser.getString(KEY_NAMA_KASIR, defaultNamaKasir) ?: defaultNamaKasir,
+                pesanStruk = prefsUser.getString(KEY_PESAN_STRUK, defaultPesanStruk) ?: defaultPesanStruk,
+                tampilkanNominalCepat = prefsUser.getBoolean(KEY_NOMINAL_CEPAT, true)
             )
         }
     }
 
     fun ubahDarkMode(aktif: Boolean) {
-        prefsUser.edit().putBoolean("is_dark_mode", aktif).apply()
+        prefsUser.edit { putBoolean(KEY_DARK_MODE, aktif) }
         _uiState.update { it.copy(isDarkMode = aktif) }
     }
 
     fun ubahTampilkanNominalCepat(aktif: Boolean) {
-        prefsUser.edit().putBoolean("tampilkan_nominal_cepat", aktif).apply()
+        prefsUser.edit { putBoolean(KEY_NOMINAL_CEPAT, aktif) }
         _uiState.update { it.copy(tampilkanNominalCepat = aktif) }
     }
 
@@ -118,17 +143,17 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
         namaKasir: String,
         pesanStruk: String
     ) {
-        val namaBersih = namaKafe.trim().ifBlank { "KopiKas" }
-        val alamatBersih = alamatKafe.trim().ifBlank { "Meulaboh • Specialty Coffee" }
-        val kasirBersih = namaKasir.trim().ifBlank { "Kasir 1" }
-        val pesanBersih = pesanStruk.trim().ifBlank { "Terima kasih telah berkunjung!" }
+        val namaBersih = namaKafe.trim().ifBlank { defaultNamaKafe }
+        val alamatBersih = alamatKafe.trim().ifBlank { defaultAlamatKafe }
+        val kasirBersih = namaKasir.trim().ifBlank { defaultNamaKasir }
+        val pesanBersih = pesanStruk.trim().ifBlank { defaultPesanStruk }
 
-        prefsUser.edit()
-            .putString("nama_kafe", namaBersih)
-            .putString("alamat_kafe", alamatBersih)
-            .putString("nama_kasir", kasirBersih)
-            .putString("pesan_struk", pesanBersih)
-            .apply()
+        prefsUser.edit {
+            putString(KEY_NAMA_KAFE, namaBersih)
+            putString(KEY_ALAMAT_KAFE, alamatBersih)
+            putString(KEY_NAMA_KASIR, kasirBersih)
+            putString(KEY_PESAN_STRUK, pesanBersih)
+        }
 
         _uiState.update {
             it.copy(
@@ -141,22 +166,22 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetPreferensiBawaan() {
-        prefsUser.edit()
-            .putBoolean("is_dark_mode", false)
-            .putString("nama_kafe", "KopiKas")
-            .putString("alamat_kafe", "Meulaboh • Specialty Coffee")
-            .putString("nama_kasir", "Kasir 1")
-            .putString("pesan_struk", "Terima kasih telah berkunjung!")
-            .putBoolean("tampilkan_nominal_cepat", true)
-            .apply()
+        prefsUser.edit {
+            putBoolean(KEY_DARK_MODE, false)
+            putString(KEY_NAMA_KAFE, defaultNamaKafe)
+            putString(KEY_ALAMAT_KAFE, defaultAlamatKafe)
+            putString(KEY_NAMA_KASIR, defaultNamaKasir)
+            putString(KEY_PESAN_STRUK, defaultPesanStruk)
+            putBoolean(KEY_NOMINAL_CEPAT, true)
+        }
 
         _uiState.update {
             it.copy(
                 isDarkMode = false,
-                namaKafe = "KopiKas",
-                alamatKafe = "Meulaboh • Specialty Coffee",
-                namaKasir = "Kasir 1",
-                pesanStruk = "Terima kasih telah berkunjung!",
+                namaKafe = defaultNamaKafe,
+                alamatKafe = defaultAlamatKafe,
+                namaKasir = defaultNamaKasir,
+                pesanStruk = defaultPesanStruk,
                 tampilkanNominalCepat = true
             )
         }
@@ -175,12 +200,12 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
             MenuItem(nama = "Kentang Goreng", kategori = "Camilan", harga = 15000),
             MenuItem(nama = "Croissant Butter", kategori = "Dessert & Pastry", harga = 16000)
         )
-        menuDefault.forEach { dao.insertMenu(it) }
+        dao.insertAllMenus(menuDefault)
     }
 
     // --- KELOLA PENGELUARAN / MODAL OPERASIONAL ---
     private fun muatPengeluaranTersimpan() {
-        val json = prefsKeuangan.getString("list_pengeluaran", null) ?: return
+        val json = prefsKeuangan.getString(KEY_LIST_PENGELUARAN, null) ?: return
         try {
             val tipe = object : TypeToken<List<PengeluaranItem>>() {}.type
             val hasil: List<PengeluaranItem> = gson.fromJson(json, tipe) ?: emptyList()
@@ -190,7 +215,7 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun simpanPengeluaranKePrefs(list: List<PengeluaranItem>) {
-        prefsKeuangan.edit().putString("list_pengeluaran", gson.toJson(list)).apply()
+        prefsKeuangan.edit { putString(KEY_LIST_PENGELUARAN, gson.toJson(list)) }
     }
 
     fun tambahPengeluaran(keterangan: String, kategori: String, nominal: Int) {
@@ -227,7 +252,7 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     fun tambahKeKeranjang(menu: MenuItem, suhu: String, ukuran: String) {
         _uiState.update { state ->
             val meja = state.mejaAktif ?: return@update state
-            val listLama = (state.keranjangPerMeja[meja] ?: emptyList()).toMutableList()
+            val listLama = state.keranjangPerMeja[meja].orEmpty().toMutableList()
             val indexSama = listLama.indexOfFirst {
                 it.menu.id == menu.id && it.suhu == suhu && it.ukuran == ukuran
             }
@@ -246,7 +271,7 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     fun ubahJumlah(item: CartItem, perubahan: Int) {
         _uiState.update { state ->
             val meja = state.mejaAktif ?: return@update state
-            val listLama = state.keranjangPerMeja[meja] ?: emptyList()
+            val listLama = state.keranjangPerMeja[meja].orEmpty()
             val listBaru = listLama.mapNotNull {
                 if (it == item) {
                     val jumlahBaru = it.jumlah + perubahan
@@ -277,7 +302,7 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     // --- SIMPAN TRANSAKSI MEJA AKTIF KE ROOM ---
     fun prosesPembayaran(
         uangTunai: Int,
-        metodePembayaran: String = "Tunai",
+        metodePembayaran: String = appContext.getString(R.string.pay_method_cash),
         buktiFotoBase64: String? = null
     ) {
         val stateSaatIni = _uiState.value
@@ -285,24 +310,40 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
         val pesananMeja = stateSaatIni.keranjang
         val total = stateSaatIni.totalHargaKeranjang
 
-        if (pesananMeja.isEmpty()) return
-        if (metodePembayaran == "Tunai" && uangTunai < total) return
-        if (metodePembayaran != "Tunai" && buktiFotoBase64.isNullOrBlank()) return
+        val labelTunai = appContext.getString(R.string.pay_method_cash)
+        val isTunai = metodePembayaran.equals(labelTunai, ignoreCase = true)
 
-        val nominalBayar = if (metodePembayaran == "Tunai") uangTunai else total
-        val kembalianBayar = if (metodePembayaran == "Tunai") uangTunai - total else 0
+        if (pesananMeja.isEmpty()) return
+        if (isTunai && uangTunai < total) return
+        if (!isTunai && buktiFotoBase64.isNullOrBlank()) return
+
+        val nominalBayar = if (isTunai) uangTunai else total
+        val kembalianBayar = if (isTunai) (uangTunai - total).coerceAtLeast(0) else 0
 
         val formatWaktu = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
         val waktuSekarang = formatWaktu.format(Date())
 
+        val headerStruk = appContext.getString(
+            R.string.receipt_meta_header,
+            mejaDibayar,
+            metodePembayaran,
+            stateSaatIni.namaKasir
+        )
+
         val detailPesanan = pesananMeja.joinToString("\n") { item ->
             val variasi = if (item.suhu == "-") item.ukuran else "${item.suhu}, ${item.ukuran}"
-            "${item.jumlah}x ${item.menu.nama} ($variasi) - ${formatRupiah(item.subtotal)}"
+            appContext.getString(
+                R.string.receipt_item_line,
+                item.jumlah,
+                item.menu.nama,
+                variasi,
+                formatRupiah(item.subtotal)
+            )
         }
 
         val transaksiBaru = Transaksi(
             waktu = waktuSekarang,
-            rincianItem = "[$mejaDibayar • $metodePembayaran • Kasir: ${stateSaatIni.namaKasir}]\n$detailPesanan",
+            rincianItem = "$headerStruk\n$detailPesanan",
             totalHarga = total,
             uangTunai = nominalBayar,
             kembalian = kembalianBayar,
@@ -325,10 +366,11 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
 
     // --- CRUD MENU ADMIN DI ROOM ---
     fun tambahMenu(nama: String, kategori: String, harga: Int, imagePath: String? = null) {
+        if (nama.isBlank() || harga <= 0) return
         viewModelScope.launch {
             dao.insertMenu(
                 MenuItem(
-                    nama = nama,
+                    nama = nama.trim(),
                     kategori = kategori,
                     harga = harga,
                     imagePath = imagePath
@@ -338,6 +380,7 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun ubahMenu(menuDiubah: MenuItem) {
+        if (menuDiubah.nama.isBlank() || menuDiubah.harga <= 0) return
         viewModelScope.launch {
             dao.updateMenu(menuDiubah)
         }
@@ -356,33 +399,46 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val daftarDariServer = RetrofitClient.api.getMenuKafe()
                 val namaMenuSudahAda = _uiState.value.daftarMenu
-                    .map { it.nama.lowercase() }
+                    .map { it.nama.trim().lowercase() }
                     .toMutableSet()
 
                 val menuBaru = daftarDariServer
-                    .filter { it.nama.isNotBlank() && it.nama.lowercase() !in namaMenuSudahAda }
+                    .filter {
+                        it.nama.isNotBlank() &&
+                                it.harga > 0 &&
+                                it.nama.trim().lowercase() !in namaMenuSudahAda
+                    }
                     .map { item ->
-                        namaMenuSudahAda.add(item.nama.lowercase())
+                        val namaBersih = item.nama.trim()
+                        namaMenuSudahAda.add(namaBersih.lowercase())
                         MenuItem(
-                            nama = item.nama,
-                            kategori = item.kategori,
+                            nama = namaBersih,
+                            kategori = item.kategori.trim().ifBlank { KATEGORI_MENU.first() },
                             harga = item.harga
                         )
                     }
 
-                menuBaru.forEach { dao.insertMenu(it) }
+                if (menuBaru.isNotEmpty()) {
+                    dao.insertAllMenus(menuBaru)
+                }
 
                 val info = if (menuBaru.isNotEmpty()) {
-                    "Berhasil mengimpor ${menuBaru.size} menu kafe baru dari server ke Room Database!"
+                    appContext.getString(R.string.api_sync_success_new, menuBaru.size)
                 } else {
-                    "Semua menu dari server kafe sudah tersimpan di database."
+                    appContext.getString(R.string.api_sync_up_to_date)
                 }
                 _uiState.update { it.copy(isLoadingApi = false, pesanApi = info) }
             } catch (e: Exception) {
+                val detailError = e.localizedMessage
+                    ?: appContext.getString(R.string.api_error_unknown)
                 _uiState.update {
                     it.copy(
                         isLoadingApi = false,
-                        pesanApi = "Gagal terhubung (${e.javaClass.simpleName}): ${e.localizedMessage}"
+                        pesanApi = appContext.getString(
+                            R.string.api_sync_failed,
+                            e.javaClass.simpleName,
+                            detailError
+                        )
                     )
                 }
             }
@@ -391,22 +447,5 @@ class KopiKasViewModel(application: Application) : AndroidViewModel(application)
 
     fun hapusPesanApi() {
         _uiState.update { it.copy(pesanApi = null) }
-    }
-}
-
-fun bitmapKeBase64(bitmap: android.graphics.Bitmap): String {
-    val stream = java.io.ByteArrayOutputStream()
-    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, stream)
-    val bytes = stream.toByteArray()
-    return android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-}
-
-fun base64KeBitmap(base64Str: String?): android.graphics.Bitmap? {
-    if (base64Str.isNullOrBlank()) return null
-    return try {
-        val bytes = android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
-        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    } catch (_: Exception) {
-        null
     }
 }
