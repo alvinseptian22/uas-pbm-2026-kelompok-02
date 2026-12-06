@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,9 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.kopikas.ui.theme.KopiKasTheme
 
 @Composable
 fun SettingsScreen(
@@ -51,11 +54,41 @@ fun SettingsScreen(
     onKembali: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    SettingsScreenContent(
+        isDarkMode = uiState.isDarkMode,
+        tampilkanNominalCepat = uiState.tampilkanNominalCepat,
+        namaKafe = uiState.namaKafe,
+        alamatKafe = uiState.alamatKafe,
+        namaKasir = uiState.namaKasir,
+        pesanStruk = uiState.pesanStruk,
+        onUbahDarkMode = { viewModel.ubahDarkMode(it) },
+        onUbahNominalCepat = { viewModel.ubahTampilkanNominalCepat(it) },
+        onSimpanPreferensi = { nama, alamat, kasir, pesan ->
+            viewModel.simpanPreferensiKafe(nama, alamat, kasir, pesan)
+        },
+        onResetPreferensi = { viewModel.resetPreferensiBawaan() },
+        onKembali = onKembali
+    )
+}
 
-    var namaKafeInput by remember(uiState.namaKafe) { mutableStateOf(uiState.namaKafe) }
-    var alamatKafeInput by remember(uiState.alamatKafe) { mutableStateOf(uiState.alamatKafe) }
-    var namaKasirInput by remember(uiState.namaKasir) { mutableStateOf(uiState.namaKasir) }
-    var pesanStrukInput by remember(uiState.pesanStruk) { mutableStateOf(uiState.pesanStruk) }
+@Composable
+private fun SettingsScreenContent(
+    isDarkMode: Boolean,
+    tampilkanNominalCepat: Boolean,
+    namaKafe: String,
+    alamatKafe: String,
+    namaKasir: String,
+    pesanStruk: String,
+    onUbahDarkMode: (Boolean) -> Unit,
+    onUbahNominalCepat: (Boolean) -> Unit,
+    onSimpanPreferensi: (String, String, String, String) -> Unit,
+    onResetPreferensi: () -> Unit,
+    onKembali: () -> Unit
+) {
+    var namaKafeInput by remember(namaKafe) { mutableStateOf(namaKafe) }
+    var alamatKafeInput by remember(alamatKafe) { mutableStateOf(alamatKafe) }
+    var namaKasirInput by remember(namaKasir) { mutableStateOf(namaKasir) }
+    var pesanStrukInput by remember(pesanStruk) { mutableStateOf(pesanStruk) }
     var tersimpanNotif by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -66,20 +99,23 @@ fun SettingsScreen(
         // Header dengan tombol kembali
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onKembali) {
+                IconButton(
+                    onClick = onKembali,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Kembali"
+                        contentDescription = stringResource(R.string.cd_back)
                     )
                 }
                 Column {
                     Text(
-                        text = "Pengaturan & Preferensi",
+                        text = stringResource(R.string.title_settings),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Sesuaikan tampilan, identitas kafe, dan struk kasir",
+                        text = stringResource(R.string.subtitle_settings),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -108,7 +144,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = if (uiState.isDarkMode) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                            imageVector = if (isDarkMode) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(26.dp)
@@ -116,12 +152,16 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Mode Gelap (Dark Mode)",
+                                text = stringResource(R.string.title_dark_mode),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (uiState.isDarkMode) "Tema gelap aktif" else "Tema terang aktif",
+                                text = if (isDarkMode) {
+                                    stringResource(R.string.status_dark_mode_on)
+                                } else {
+                                    stringResource(R.string.status_dark_mode_off)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
@@ -129,8 +169,8 @@ fun SettingsScreen(
                     }
 
                     Switch(
-                        checked = uiState.isDarkMode,
-                        onCheckedChange = { viewModel.ubahDarkMode(it) }
+                        checked = isDarkMode,
+                        onCheckedChange = onUbahDarkMode
                     )
                 }
             }
@@ -162,12 +202,12 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Tombol Nominal Cepat",
+                                text = stringResource(R.string.title_quick_cash),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Tampilkan pilihan Uang Pas & pecahan tunai saat bayar",
+                                text = stringResource(R.string.subtitle_quick_cash),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
@@ -175,8 +215,8 @@ fun SettingsScreen(
                     }
 
                     Switch(
-                        checked = uiState.tampilkanNominalCepat,
-                        onCheckedChange = { viewModel.ubahTampilkanNominalCepat(it) }
+                        checked = tampilkanNominalCepat,
+                        onCheckedChange = onUbahNominalCepat
                     )
                 }
             }
@@ -201,7 +241,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Identitas Kafe & Struk",
+                            text = stringResource(R.string.title_cafe_receipt_identity),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -215,7 +255,7 @@ fun SettingsScreen(
                             namaKafeInput = it
                             tersimpanNotif = false
                         },
-                        label = { Text("Nama Kafe") },
+                        label = { Text(stringResource(R.string.label_cafe_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -226,7 +266,7 @@ fun SettingsScreen(
                             alamatKafeInput = it
                             tersimpanNotif = false
                         },
-                        label = { Text("Alamat / Subjudul Kafe") },
+                        label = { Text(stringResource(R.string.label_cafe_address)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -237,7 +277,7 @@ fun SettingsScreen(
                             namaKasirInput = it
                             tersimpanNotif = false
                         },
-                        label = { Text("Nama Kasir Aktif") },
+                        label = { Text(stringResource(R.string.label_active_cashier)) },
                         leadingIcon = { Icon(Icons.Rounded.ReceiptLong, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -249,7 +289,7 @@ fun SettingsScreen(
                             pesanStrukInput = it
                             tersimpanNotif = false
                         },
-                        label = { Text("Catatan Bawah Struk") },
+                        label = { Text(stringResource(R.string.label_receipt_footer)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -262,14 +302,14 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = Color(0xFF2E7D32),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Preferensi kafe & struk berhasil disimpan!",
+                                text = stringResource(R.string.msg_preferences_saved),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF2E7D32),
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -279,28 +319,30 @@ fun SettingsScreen(
 
                     Button(
                         onClick = {
-                            viewModel.simpanPreferensiKafe(
-                                namaKafe = namaKafeInput,
-                                alamatKafe = alamatKafeInput,
-                                namaKasir = namaKasirInput,
-                                pesanStruk = pesanStrukInput
+                            onSimpanPreferensi(
+                                namaKafeInput,
+                                alamatKafeInput,
+                                namaKasirInput,
+                                pesanStrukInput
                             )
                             tersimpanNotif = true
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp),
+                            .sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Simpan Preferensi")
+                        Text(stringResource(R.string.btn_save_preferences))
                     }
 
                     OutlinedButton(
                         onClick = {
-                            viewModel.resetPreferensiBawaan()
+                            onResetPreferensi()
                             tersimpanNotif = false
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
@@ -309,10 +351,30 @@ fun SettingsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Reset ke Pengaturan Awal")
+                        Text(stringResource(R.string.btn_reset_preferences))
                     }
                 }
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsScreenPreview() {
+    KopiKasTheme {
+        SettingsScreenContent(
+            isDarkMode = false,
+            tampilkanNominalCepat = true,
+            namaKafe = "KopiKas",
+            alamatKafe = "Meulaboh • Specialty Coffee",
+            namaKasir = "Kasir 1",
+            pesanStruk = "Terima kasih telah berkunjung!",
+            onUbahDarkMode = {},
+            onUbahNominalCepat = {},
+            onSimpanPreferensi = { _, _, _, _ -> },
+            onResetPreferensi = {},
+            onKembali = {}
+        )
     }
 }
