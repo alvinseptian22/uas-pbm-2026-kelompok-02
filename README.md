@@ -59,7 +59,7 @@ Identitas Kelompok
 
 ## Video Youtube
 
-[Klik di sini untuk menonton video youtube] (MASUKKAN_LINK_YOUTUBE)
+[https://youtu.be/YqpIc24boBE]
 
 ## Cara Menjalankan Proyek
 
