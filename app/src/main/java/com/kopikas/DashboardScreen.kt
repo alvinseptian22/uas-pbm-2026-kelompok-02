@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LocalCafe
@@ -22,10 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
-import java.util.Locale
+import com.kopikas.ui.theme.KopiKasTheme
 
 @Composable
 fun RingkasanOmzetCard(
@@ -33,8 +35,6 @@ fun RingkasanOmzetCard(
     jumlahTransaksi: Int,
     jumlahMenu: Int
 ) {
-    val formatRupiah = NumberFormat.getNumberInstance(Locale("in", "ID")).format(totalPendapatan)
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -52,8 +52,9 @@ fun RingkasanOmzetCard(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "  Total Pendapatan",
+                    text = stringResource(R.string.label_total_revenue),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -62,7 +63,7 @@ fun RingkasanOmzetCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Rp $formatRupiah",
+                text = formatRupiah(totalPendapatan),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -76,14 +77,14 @@ fun RingkasanOmzetCard(
             ) {
                 StatistikKecil(
                     ikon = Icons.Rounded.ReceiptLong,
-                    label = "Transaksi",
-                    nilai = "$jumlahTransaksi Struk",
+                    label = stringResource(R.string.label_transactions),
+                    nilai = stringResource(R.string.value_receipt_count, jumlahTransaksi),
                     modifier = Modifier.weight(1f)
                 )
                 StatistikKecil(
                     ikon = Icons.Rounded.LocalCafe,
-                    label = "Menu Aktif",
-                    nilai = "$jumlahMenu Item",
+                    label = stringResource(R.string.label_active_menu),
+                    nilai = stringResource(R.string.value_menu_item_count, jumlahMenu),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -125,9 +126,22 @@ private fun StatistikKecil(
                 Text(
                     text = nilai,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun RingkasanOmzetCardPreview() {
+    KopiKasTheme {
+        RingkasanOmzetCard(
+            totalPendapatan = 450000,
+            jumlahTransaksi = 18,
+            jumlahMenu = 12
+        )
     }
 }

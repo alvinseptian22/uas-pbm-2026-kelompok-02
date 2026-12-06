@@ -5,11 +5,18 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [MenuItem::class, Transaksi::class], version = 3, exportSchema = false)
+@Database(
+    entities = [MenuItem::class, Transaksi::class],
+    version = KopiKasDatabase.DATABASE_VERSION,
+    exportSchema = false
+)
 abstract class KopiKasDatabase : RoomDatabase() {
     abstract fun kopiKasDao(): KopiKasDao
 
     companion object {
+        const val DATABASE_VERSION = 3
+        private const val DATABASE_NAME = "kopikas_database"
+
         @Volatile
         private var INSTANCE: KopiKasDatabase? = null
 
@@ -18,9 +25,9 @@ abstract class KopiKasDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     KopiKasDatabase::class.java,
-                    "kopikas_database"
+                    DATABASE_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

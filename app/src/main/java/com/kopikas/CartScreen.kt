@@ -381,6 +381,7 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                                 viewModel.pilihMeja(meja)
                                 uangTunaiInput = ""
                                 fotoBuktiBitmap = null
+                                metodePembayaran = "Tunai"
                             },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
@@ -532,7 +533,7 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -664,6 +665,10 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                 }
 
                 Button(
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF2E7D32),
+                        contentColor = Color.White
+                    ),
                     onClick = {
                         val waktuSekarang = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
                             .format(Date())
@@ -704,14 +709,23 @@ fun CartScreen(viewModel: KopiKasViewModel) {
                     Text(
                         text = when {
                             metodePembayaran == "Tunai" && (uangTunaiInput.isEmpty() || siapBayar) ->
-                                "Bayar Tunai $mejaTerpilih"
+                                "Bayar"
                             metodePembayaran == "Tunai" ->
-                                "Uang Tunai Kurang"
+                                "Uang Kurang"
                             siapBayar ->
-                                "Konfirmasi & Simpan Bukti $metodePembayaran"
+                                "Konfirmasi Pembayaran"
                             else ->
-                                "Ambil Foto Bukti Dulu"
+                                "Foto Bukti"
                         }
+                    )
+                }
+                if (siapBayar) {
+                    Text(
+                        text = "Pembayaran siap diproses.",
+                        color = Color(0xFF2E7D32),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
                     )
                 }
             }

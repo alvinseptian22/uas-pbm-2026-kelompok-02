@@ -49,7 +49,7 @@ fun TransactionDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -60,29 +60,31 @@ fun TransactionDetailScreen(
                 )
             }
             Text(
-                text = "Detail Struk #$transaksiId",
+                text = "Rincian Transaksi #$transaksiId",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
         if (transaksi == null) {
             Text(
-                text = "Data transaksi tidak ditemukan.",
+                text = "Maaf, data transaksi tidak tersedia.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.Medium
             )
         } else {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                 )
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -120,7 +122,7 @@ fun TransactionDetailScreen(
                     HorizontalDivider()
 
                     Text(
-                        text = "Rincian Pesanan",
+                        text = "Detail Pesanan",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -177,7 +179,7 @@ fun TransactionDetailScreen(
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(280.dp)
+                                .height(300.dp)
                                 .clip(RoundedCornerShape(12.dp))
                         )
                     }
