@@ -1,3 +1,209 @@
 <resources>
     <string name="app_name">KopiKas</string>
+
+    <!-- Admin Menu Screen -->
+    <string name="title_add_menu">Tambah Menu Baru</string>
+    <string name="title_edit_menu">Edit Menu</string>
+    <string name="title_delete_menu">Hapus Menu</string>
+    <string name="title_saved_menu_list">Daftar Menu Tersimpan (%1$d)</string>
+
+    <string name="label_menu_name">Nama Menu</string>
+    <string name="label_menu_price">Harga (Rp)</string>
+    <string name="label_select_category">Pilih Kategori:</string>
+
+    <string name="btn_select_photo">Pilih Foto Menu</string>
+    <string name="btn_change_photo">Ganti Foto</string>
+    <string name="btn_remove_photo">Hapus Foto</string>
+    <string name="btn_save_menu">Simpan Menu</string>
+    <string name="btn_save_changes">Simpan Perubahan</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_cancel">Batal</string>
+
+    <string name="hint_photo_optional">Opsional (ambil dari galeri)</string>
+    <string name="hint_photo_ready">Foto siap disimpan</string>
+    <string name="msg_confirm_delete_menu">Apakah Anda yakin ingin menghapus menu \"%1$s\"?</string>
+
+    <string name="cd_selected_menu_photo">Foto Menu Dipilih</string>
+    <string name="cd_select_photo">Pilih Foto</string>
+    <string name="cd_edit_menu">Edit Menu</string>
+    <string name="cd_remove_photo">Hapus Foto Menu</string>
+    <string name="cd_delete_menu">Hapus Menu</string>
+
+    <!-- Cart Screen & Pembayaran -->
+    <string name="pay_method_cash">Tunai</string>
+    <string name="pay_method_transfer">Transfer</string>
+    <string name="pay_method_qris">QRIS</string>
+
+    <string name="receipt_header_info">%1$s • %2$s • %3$s</string>
+    <string name="receipt_item_row">%1$dx %2$s (%3$s)</string>
+    <string name="receipt_total_bill">Total Tagihan</string>
+    <string name="receipt_method_paid">Metode / Dibayar</string>
+    <string name="receipt_method_paid_value">%1$s (%2$s)</string>
+    <string name="receipt_change_label">KEMBALIAN</string>
+    <string name="receipt_proof_saved">Bukti %1$s Tersimpan:</string>
+    <string name="cd_payment_proof">Bukti Pembayaran</string>
+    <string name="btn_done">Selesai</string>
+
+    <string name="empty_bill_title">Belum Ada Tagihan Aktif</string>
+    <string name="empty_bill_subtitle">Pilih meja dan catat pesanan di tab Kasir terlebih dahulu.</string>
+    <string name="title_select_table_pay">Pilih Meja yang Akan Membayar</string>
+    <string name="subtitle_select_table_pay">Ketuk nomor meja yang disebutkan pelanggan</string>
+    <string name="hint_search_table">Cari meja (misal: Meja 1, Take Away)…</string>
+    <string name="empty_search_table">Meja tidak ditemukan.</string>
+    <string name="table_bill_summary">%1$d Item • %2$s</string>
+    <string name="cd_pay_this_table">Bayar Meja Ini</string>
+
+    <string name="cd_select_other_table">Pilih Meja Lain</string>
+    <string name="title_table_bill">Tagihan %1$s</string>
+    <string name="btn_clear_cart">Hapus</string>
+    <string name="cd_decrease_qty">Kurangi</string>
+    <string name="cd_increase_qty">Tambah</string>
+    <string name="dialog_add_variant_cart">Tambah Varian %1$s</string>
+
+    <string name="label_total_table">Total %1$s</string>
+    <string name="label_exact_cash">Uang Pas</string>
+    <string name="label_cash_received">Uang Tunai Diterima (Rp)</string>
+    <string name="cd_proof_preview">Pratinjau Bukti</string>
+    <string name="status_proof_ready">Bukti %1$s Siap</string>
+    <string name="status_proof_desc">Foto akan disimpan ke database &amp; laporan keuangan</string>
+    <string name="btn_retake_photo">Ulang</string>
+    <string name="btn_take_proof_photo">Foto Bukti %1$s</string>
+    <string name="msg_camera_permission_denied">Izin kamera diperlukan untuk mengambil foto bukti pembayaran.</string>
+
+    <string name="btn_pay_cash_table">Bayar Tunai %1$s</string>
+    <string name="btn_insufficient_cash">Uang Tunai Kurang</string>
+    <string name="btn_confirm_save_proof">Konfirmasi &amp; Simpan Bukti %1$s</string>
+    <string name="btn_take_proof_first">Ambil Foto Bukti Dulu</string>
+
+    <!-- Cashier Screen -->
+    <string name="dialog_order_for_table">Pesanan untuk %1$s</string>
+    <string name="label_select_temp">Pilih Suhu:</string>
+    <string name="label_select_size">Pilih Ukuran:</string>
+    <string name="label_size_large_extra">Large (+Rp 3.000)</string>
+    <string name="btn_add_to_table">Masukkan ke %1$s</string>
+    <string name="hint_search_menu_table">Cari menu untuk %1$s…</string>
+    <string name="cd_clear_search">Hapus Pencarian</string>
+    <string name="empty_search_menu">Menu tidak ditemukan. Coba kata kunci atau kategori lain.</string>
+
+    <!-- Ringkasan Omzet Card -->
+    <string name="label_total_revenue">Total Pendapatan</string>
+    <string name="label_transactions">Transaksi</string>
+    <string name="value_receipt_count">%1$d Struk</string>
+    <string name="label_active_menu">Menu Aktif</string>
+    <string name="value_menu_item_count">%1$d Item</string>
+
+    <!-- History Screen & Laporan Laba Rugi -->
+    <string name="period_daily">Harian</string>
+    <string name="period_monthly">Bulanan</string>
+    <string name="period_yearly">Tahunan</string>
+
+    <string name="title_expense_details">Rincian Pengeluaran (%1$s)</string>
+    <string name="title_sales_details">Rincian Penjualan (%1$s)</string>
+    <string name="empty_sales_period">Belum ada transaksi penjualan pada periode %1$s.</string>
+
+    <string name="expense_meta_format">%1$s • %2$s</string>
+    <string name="expense_amount_negative">- %1$s</string>
+    <string name="cd_delete_expense">Hapus Pengeluaran</string>
+    <string name="title_delete_expense">Hapus Pengeluaran</string>
+    <string name="msg_confirm_delete_expense">Apakah Anda yakin ingin menghapus catatan pengeluaran \"%1$s\"?</string>
+
+    <string name="receipt_list_header">Struk #%1$d • %2$s • %3$s</string>
+    <string name="receipt_cash_summary">Tunai: %1$s • Kembali: %2$s</string>
+    <string name="receipt_non_cash_summary">Non-Tunai (%1$s) • Bukti foto tersimpan</string>
+    <string name="cd_view_detail">Lihat Detail</string>
+
+    <string name="title_profit_loss_report">Laporan Laba Rugi</string>
+    <string name="btn_add_expense">Pengeluaran</string>
+    <string name="cd_add_expense">Tambah Pengeluaran</string>
+    <string name="label_active_period">Periode: %1$s</string>
+    <string name="btn_select_date">Pilih Tanggal</string>
+
+    <string name="label_income">Pendapatan</string>
+    <string name="value_transaction_count">%1$d Transaksi</string>
+    <string name="label_expense">Pengeluaran</string>
+    <string name="label_net_profit">Laba Bersih</string>
+
+    <string name="title_add_expense">Tambah Pengeluaran</string>
+    <string name="label_expense_note">Keterangan (misal: Biji Kopi 1kg)</string>
+    <string name="label_category_colon">Kategori:</string>
+    <string name="label_nominal_rp">Nominal (Rp)</string>
+    <string name="btn_save">Simpan</string>
+
+    <string-array name="expense_categories">
+        <item>Operasional</item>
+        <item>Bahan Baku</item>
+        <item>Kemasan &amp; Cup</item>
+        <item>Listrik &amp; Air</item>
+        <item>Gaji</item>
+        <item>Lainnya</item>
+    </string-array>
+
+    <!-- KopiKasApp Navigation & TopBar -->
+    <string name="dialog_server_sync_title">Sinkronisasi Server</string>
+    <string name="btn_ok">OK</string>
+    <string name="cd_cafe_logo">Logo Kafe</string>
+    <string name="cd_sync_menu_api">Tarik Menu REST API</string>
+    <string name="cd_settings">Pengaturan</string>
+
+    <string name="nav_cashier">Kasir</string>
+    <string name="nav_cart">Keranjang</string>
+    <string name="nav_report">Laporan</string>
+    <string name="nav_admin">Admin</string>
+
+    <!-- KopiKasViewModel & Default Preferences -->
+    <string name="default_cafe_name">KopiKas</string>
+    <string name="default_cafe_address">Meulaboh • Specialty Coffee</string>
+    <string name="default_cashier_name">Kasir 1</string>
+    <string name="default_receipt_message">Terima kasih telah berkunjung!</string>
+
+    <string name="receipt_meta_header">[%1$s • %2$s • Kasir: %3$s]</string>
+    <string name="receipt_item_line">%1$dx %2$s (%3$s) - %4$s</string>
+
+    <string name="api_sync_success_new">Berhasil mengimpor %1$d menu kafe baru dari server ke Room Database!</string>
+    <string name="api_sync_up_to_date">Semua menu dari server kafe sudah tersimpan di database.</string>
+    <string name="api_sync_failed">Gagal terhubung (%1$s): %2$s</string>
+    <string name="api_error_unknown">Terjadi kesalahan jaringan</string>
+
+    <!-- Menu Card -->
+    <string name="btn_add_item">+ Tambah</string>
+    <string name="temp_ice">Ice</string>
+    <string name="temp_hot">Hot</string>
+    <string name="size_regular_short">Regular</string>
+
+    <!-- Settings Screen -->
+    <string name="cd_back">Kembali</string>
+    <string name="title_settings">Pengaturan &amp; Preferensi</string>
+    <string name="subtitle_settings">Sesuaikan tampilan, identitas kafe, dan struk kasir</string>
+
+    <string name="title_dark_mode">Mode Gelap (Dark Mode)</string>
+    <string name="status_dark_mode_on">Tema gelap aktif</string>
+    <string name="status_dark_mode_off">Tema terang aktif</string>
+
+    <string name="title_quick_cash">Tombol Nominal Cepat</string>
+    <string name="subtitle_quick_cash">Tampilkan pilihan Uang Pas &amp; pecahan tunai saat bayar</string>
+
+    <string name="title_cafe_receipt_identity">Identitas Kafe &amp; Struk</string>
+    <string name="label_cafe_name">Nama Kafe</string>
+    <string name="label_cafe_address">Alamat / Subjudul Kafe</string>
+    <string name="label_active_cashier">Nama Kasir Aktif</string>
+    <string name="label_receipt_footer">Catatan Bawah Struk</string>
+
+    <string name="msg_preferences_saved">Preferensi kafe &amp; struk berhasil disimpan!</string>
+    <string name="btn_save_preferences">Simpan Preferensi</string>
+    <string name="btn_reset_preferences">Reset ke Pengaturan Awal</string>
+
+    <!-- Splash Screen -->
+    <string name="cd_splash_logo">Logo KopiKas</string>
+    <string name="splash_tagline">Sistem Kasir Kafe Modern</string>
+
+    <!-- Transaction Detail Screen -->
+    <string name="title_receipt_detail">Detail Struk #%1$d</string>
+    <string name="msg_transaction_not_found">Data transaksi tidak ditemukan.</string>
+    <string name="label_transaction_time">Waktu Transaksi</string>
+    <string name="label_payment_method">Metode Pembayaran</string>
+    <string name="label_order_details">Rincian Pesanan</string>
+    <string name="label_amount_paid">Nominal Dibayar</string>
+    <string name="label_change">Kembalian</string>
+    <string name="title_payment_proof_method">Bukti Pembayaran (%1$s)</string>
+    <string name="cd_payment_proof_method">Bukti Pembayaran %1$s</string>
 </resources>
